@@ -1,103 +1,100 @@
 import heapq
 
-#Heuristic Function
-
+# Heuristic Function
 def heuristic(a, b):
-return abs(a[0] - b[0]) + abs(a[1] - b[1])
+    return abs(a[0] - b[0]) + abs(a[1] - b[1])
 
-#A* Algorithm
-
+# A* Algorithm
 def astar(maze, start, goal):
 
-pq = []  
-heapq.heappush(pq, (0, start))  
+    pq = []
+    heapq.heappush(pq, (0, start))
 
-visited = set()  
+    visited = set()
 
-parent = {}  
+    parent = {}
 
-cost = {start: 0}  
+    cost = {start: 0}
 
-directions = [(-1,0), (1,0), (0,-1), (0,1)]  
+    directions = [(-1,0), (1,0), (0,-1), (0,1)]
 
-while pq:  
+    while pq:
 
-    current_f, current = heapq.heappop(pq)  
+        current_f, current = heapq.heappop(pq)
 
-    print("Exploring:", current)  
+        print("Exploring:", current)
 
-    if current == goal:  
-        print("\nGoal Reached!")  
-        break  
+        if current == goal:
+            print("\nGoal Reached!")
+            break
 
-    visited.add(current)  
+        visited.add(current)
 
-    for d in directions:  
+        for d in directions:
 
-        neighbor = (  
-            current[0] + d[0],  
-            current[1] + d[1]  
-        )  
+            neighbor = (
+                current[0] + d[0],
+                current[1] + d[1]
+            )
 
-        # Boundary Check  
-        if not (  
-            0 <= neighbor[0] < len(maze)  
-            and 0 <= neighbor[1] < len(maze[0])  
-        ):  
-            continue  
+            # Boundary Check
+            if not (
+                0 <= neighbor[0] < len(maze)
+                and 0 <= neighbor[1] < len(maze[0])
+            ):
+                continue
 
-        # Wall or Visited Check  
-        if maze[neighbor[0]][neighbor[1]] == 1 or neighbor in visited:  
-            continue  
+            # Wall or Visited Check
+            if maze[neighbor[0]][neighbor[1]] == 1 or neighbor in visited:
+                continue
 
-        new_cost = cost[current] + 1  
+            new_cost = cost[current] + 1
 
-        if neighbor not in cost or new_cost < cost[neighbor]:  
+            if neighbor not in cost or new_cost < cost[neighbor]:
 
-            cost[neighbor] = new_cost  
+                cost[neighbor] = new_cost
 
-            f = new_cost + heuristic(neighbor, goal)  
+                f = new_cost + heuristic(neighbor, goal)
 
-            heapq.heappush(pq, (f, neighbor))  
+                heapq.heappush(pq, (f, neighbor))
 
-            parent[neighbor] = current  
+                parent[neighbor] = current
 
-            print("Adding:", neighbor, "f =", f)  
+                print("Adding:", neighbor, "f =", f)
 
-# If goal not reached  
-if goal not in parent and goal != start:  
-    return "No Path Found"  
+    # If goal not reached
+    if goal not in parent and goal != start:
+        return "No Path Found"
 
-# Reconstruct Path  
-path = []  
+    # Reconstruct Path
+    path = []
 
-node = goal  
+    node = goal
 
-while node != start:  
-    path.append(node)  
-    node = parent[node]  
+    while node != start:
+        path.append(node)
+        node = parent[node]
 
-path.append(start)  
+    path.append(start)
 
-path.reverse()  
+    path.reverse()
 
-return path
+    return path
 
-#Maze
 
+# Maze
 maze = [
-[0,0,0,1,0],
-[1,1,0,1,0],
-[0,0,0,0,0],
-[0,1,1,1,0],
-[0,0,0,0,0]
+    [0,0,0,1,0],
+    [1,1,0,1,0],
+    [0,0,0,0,0],
+    [0,1,1,1,0],
+    [0,0,0,0,0]
 ]
 
 start = (0,0)
 goal = (4,4)
 
-#Run A*
-
+# Run A*
 path = astar(maze, start, goal)
 
 print("\nShortest Path:")
