@@ -1,113 +1,104 @@
 import heapq
 
-
-class Node:
-    def __init__(self, position, parent=None, g=0, h=0):
-        self.position = position
-        self.parent = parent
-        self.g = g
-        self.h = h
-        self.f = g + h
-
-    def __lt__(self, other):
-        return self.f < other.f
-
+#Heuristic Function
 
 def heuristic(a, b):
-    return abs(a[0] - b[0]) + abs(a[1] - b[1])
+return abs(a[0] - b[0]) + abs(a[1] - b[1])
 
+#A* Algorithm
 
-def astar_search(maze, start, goal):
-    open_list = []
-    closed_set = set()
+def astar(maze, start, goal):
 
-    start_node = Node(start, None, 0, heuristic(start, goal))
-    heapq.heappush(open_list, start_node)
+pq = []  
+heapq.heappush(pq, (0, start))  
 
-    directions = [(-1, 0), (1, 0), (0, -1), (0, 1)]
+visited = set()  
 
-    iteration = 0
+parent = {}  
 
-    while open_list:
-        iteration += 1
+cost = {start: 0}  
 
-        current_node = heapq.heappop(open_list)
+directions = [(-1,0), (1,0), (0,-1), (0,1)]  
 
-        print(
-            f"\nIteration {iteration}: Exploring {current_node.position}, "
-            f"f={current_node.f}, g={current_node.g}, h={current_node.h}"
-        )
+while pq:  
 
-        if current_node.position == goal:
-            print("\nPath found!")
-            return reconstruct_path(current_node)
+    current_f, current = heapq.heappop(pq)  
 
-        closed_set.add(current_node.position)
+    print("Exploring:", current)  
 
-        for direction in directions:
-            new_pos = (
-                current_node.position[0] + direction[0],
-                current_node.position[1] + direction[1]
-            )
+    if current == goal:  
+        print("\nGoal Reached!")  
+        break  
 
-            if not (
-                0 <= new_pos[0] < len(maze)
-                and 0 <= new_pos[1] < len(maze[0])
-            ):
-                continue
+    visited.add(current)  
 
-            if maze[new_pos[0]][new_pos[1]] == 1 or new_pos in closed_set:
-                continue
+    for d in directions:  
 
-            g_new = current_node.g + 1
-            h_new = heuristic(new_pos, goal)
+        neighbor = (  
+            current[0] + d[0],  
+            current[1] + d[1]  
+        )  
 
-            new_node = Node(new_pos, current_node, g_new, h_new)
+        # Boundary Check  
+        if not (  
+            0 <= neighbor[0] < len(maze)  
+            and 0 <= neighbor[1] < len(maze[0])  
+        ):  
+            continue  
 
-            heapq.heappush(open_list, new_node)
+        # Wall or Visited Check  
+        if maze[neighbor[0]][neighbor[1]] == 1 or neighbor in visited:  
+            continue  
 
-            print(
-                f" Adding {new_pos} to queue with "
-                f"f={new_node.f} (g={new_node.g}, h={new_node.h})"
-            )
+        new_cost = cost[current] + 1  
 
-    print("\nNo path found!")
-    return None
+        if neighbor not in cost or new_cost < cost[neighbor]:  
 
+            cost[neighbor] = new_cost  
 
-def reconstruct_path(node):
-    path = []
+            f = new_cost + heuristic(neighbor, goal)  
 
-    while node:
-        path.append(node.position)
-        node = node.parent
+            heapq.heappush(pq, (f, neighbor))  
 
-    return path[::-1]
+            parent[neighbor] = current  
 
+            print("Adding:", neighbor, "f =", f)  
 
-def print_maze_with_path(maze, path):
-    maze_copy = [row[:] for row in maze]
+# If goal not reached  
+if goal not in parent and goal != start:  
+    return "No Path Found"  
 
-    for r, c in path:
-        maze_copy[r][c] = "*"
+# Reconstruct Path  
+path = []  
 
-    for row in maze_copy:
-        print(" ".join(str(cell) for cell in row))
+node = goal  
 
+while node != start:  
+    path.append(node)  
+    node = parent[node]  
+
+path.append(start)  
+
+path.reverse()  
+
+return path
+
+#Maze
 
 maze = [
-    [0, 1, 0, 0, 0, 0],
-    [0, 1, 0, 1, 1, 0],
-    [0, 0, 0, 1, 0, 0],
-    [1, 1, 0, 1, 0, 1],
-    [0, 0, 0, 0, 0, 0],
+[0,0,0,1,0],
+[1,1,0,1,0],
+[0,0,0,0,0],
+[0,1,1,1,0],
+[0,0,0,0,0]
 ]
 
-start = (0, 0)
-goal = (4, 5)
+start = (0,0)
+goal = (4,4)
 
-path = astar_search(maze, start, goal)
+#Run A*
 
-if path:
-    print("\nFinal Path:")
-    print_maze_with_path(maze, path)
+path = astar(maze, start, goal)
+
+print("\nShortest Path:")
+print(path)
